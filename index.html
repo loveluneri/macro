@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MacroTrack AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
+        body { background-color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="pb-24">
+    <div class="max-w-md mx-auto p-6">
+        <header class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Daily Log</h1>
+            <div id="date-label" class="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Today</div>
+        </header>
+
+        <div class="glass rounded-3xl p-6 shadow-xl border border-white mb-8">
+            <div class="grid grid-cols-3 gap-2 text-center mb-4">
+                <div><p class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Protein</p><p id="sum-p" class="text-lg font-bold text-blue-600">0g</p></div>
+                <div><p class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Carbs</p><p id="sum-c" class="text-lg font-bold text-green-600">0g</p></div>
+                <div><p class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Fat</p><p id="sum-f" class="text-lg font-bold text-orange-500">0g</p></div>
+            </div>
+            <div class="text-center pt-4 border-t border-gray-100">
+                <span id="sum-cal" class="text-4xl font-black text-gray-800">0</span>
+                <span class="text-gray-400 font-medium">kcal</span>
+            </div>
+        </div>
+
+        <div id="meal-list" class="space-y-4">
+            </div>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-gray-50 via-gray-50 to-transparent">
+        <div class="max-w-md mx-auto relative">
+            <input id="ai-input" type="text" placeholder="Describe your meal..." 
+                   class="w-full p-4 rounded-2xl shadow-2xl border-none focus:ring-2 focus:ring-blue-500 text-lg">
+            <button id="ai-btn" class="absolute right-3 top-3 bg-blue-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+                🪄
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+// 1. CONFIGURATION
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const GEMINI_API_KEY = 'YOUR_FREE_GEMINI_KEY';
+
+const supabase = lib.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// 2. CORE FUNCTIONS
+async function fetchTodayLogs() {
+    const today = new Date().toISOString().split('t')[0];
+    const { data, error } = await supabase
+        .from('daily_macros')
+        .select('*')
+        .eq('date', today);
+    
+    if (!error) renderMeals(data);
+}
+
+function renderMeals(meals) {
+    const list = document.getElementById('meal-list');
+    let p=0, c=0, f=0, cal=0;
+    
+    list.innerHTML = meals.map(m => {
+        p += m.protein; c += m.carbs; f += m.fat; cal += m.calories;
+        return `
+            <div class="bg-white p-4 rounded-2xl shadow-sm flex justify-between items-center border border-gray-50">
+                <div>
+                    <h3 class="font-bold text-gray-800">${m.meal_name}</h3>
+                    <p class="text-xs text-gray-400">P:${m.protein} C:${m.carbs} F:${m.fat}</p>
+                </div>
+                <div class="font-bold text-gray-700">${m.calories} kcal</div>
+            </div>
+        `;
+    }).join('');
+
+    document.getElementById('sum-p').innerText = p.toFixed(0) + 'g';
+    document.getElementById('sum-c').innerText = c.toFixed(0) + 'g';
+    document.getElementById('sum-f').innerText = f.toFixed(0) + 'g';
+    document.getElementById('sum-cal').innerText = cal.toFixed(0);
+}
+
+// 3. AI ESTIMATION LOGIC
+async function estimateMeal() {
+    const input = document.getElementById('ai-input');
+    const btn = document.getElementById('ai-btn');
+    const text = input.value;
+    if (!text) return;
+
+    btn.innerText = '⌛'; // Loading state
+    
+    const prompt = `Estimate macros for: "${text}". Return ONLY JSON: {"protein":num, "carbs":num, "fat":num, "calories":num, "meal_name":"string"}`;
+
+    try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+            method: 'POST',
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await response.json();
+        const jsonStr = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '');
+        const mealData = JSON.parse(jsonStr);
+
+        // Save to Supabase
+        await supabase.from('daily_macros').insert([mealData]);
+        
+        input.value = '';
+        fetchTodayLogs();
+    } catch (err) {
+        alert("AI Error. Check your API key.");
+    } finally {
+        btn.innerText = '🪄';
+    }
+}
+
+// 4. INIT
+document.getElementById('ai-btn').onclick = estimateMeal;
+fetchTodayLogs();
